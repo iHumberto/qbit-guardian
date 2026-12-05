@@ -32,5 +32,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
+      # Diferenca para o GitHub: aqui o container do job roda como root, e o
+      # root ignora permissao de arquivo (test_config_sem_permissao_de_escrita_
+      # falha_cedo nao recebe PermissionError). No GitHub os jobs rodam como o
+      # usuario comum "runner"; aqui o equivalente e o "ubuntu" (uid 1000).
       - name: Run tests
-        run: python -m pytest test/ -v
+        run: |
+          chown -R ubuntu "$GITHUB_WORKSPACE"
+          sudo -u ubuntu -H env "PATH=$PATH" python -m pytest test/ -v
