@@ -1,0 +1,36 @@
+# Copia de .github/workflows/test.yml para o runner do Forgejo (HomeProd).
+# So testes: build/publicacao continuam exclusivos do GitHub Actions. Com esta
+# pasta presente, o Forgejo ignora .github/workflows/, e o GitHub ignora esta.
+name: tests
+
+# Sem filtro de paths, de proposito: a suite roda em QUALQUER mudanca.
+#
+# Tentador filtrar docs/ aqui tambem, mas a documentacao passou a ser
+# verificada por teste (TestDocsContraOCodigo e companhia): um ajuste em
+# docs/ pode legitimamente quebrar a suite, e pular os testes nesse caso
+# anularia a protecao inteira. A suite leva ~30s; o que custa caro e o build
+# multi-arch, e esse sim e filtrado no docker-build.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: homeprod
+
+    steps:
+      - name: Checkout
+        uses: https://github.com/actions/checkout@v4
+
+      - name: Setup Python
+        uses: https://github.com/actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: python -m pytest test/ -v
